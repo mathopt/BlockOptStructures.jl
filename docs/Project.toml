@@ -1,0 +1,10 @@
+[deps]
+Documenter = "e30172f5-a6a5-5a46-863b-614d45cd2de4"
+SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
+BlockOptStructures = "11f64077-bbd5-4f4d-8477-95119a80e580"
+
+[sources]
+BlockOptStructures = {path = ".."}
+
+[compat]
+Documenter = "1"

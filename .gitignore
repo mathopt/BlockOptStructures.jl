@@ -1,0 +1,7 @@
+Manifest.toml
+Manifest-v*.toml
+/docs/build/
+/benchmark/results/
+*.jl.cov
+*.jl.*.cov
+*.jl.mem

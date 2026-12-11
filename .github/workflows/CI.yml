@@ -1,0 +1,53 @@
+name: CI
+on:
+  push:
+    branches: [main]
+    tags: ["*"]
+  pull_request:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # Julia 1.10 (LTS) runs the core without extensions; it ignores [sources], so the
+    # core test environment gets the package by Pkg.develop. The latest release runs
+    # core, extensions and quality checks (Aqua, ExplicitImports, JET).
+    name: Tests - Julia ${{ matrix.version }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "1.10"
+            group: Core
+            project: test/core
+          - version: "1"
+            group: All
+            project: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: ${{ matrix.version }}
+      - uses: julia-actions/cache@v2
+      - name: Instantiate
+        run: julia --project=${{ matrix.project }} -e 'using Pkg; Pkg.develop(path = "."); Pkg.instantiate()'
+      - name: Tests
+        env:
+          GROUP: ${{ matrix.group }}
+        run: julia --project=${{ matrix.project }} --check-bounds=yes test/runtests.jl
+
+  format:
+    name: Runic formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: julia-actions/setup-julia@v2
+        with:
+          version: "1"
+      - uses: fredrikekre/runic-action@v1
+        with:
+          version: "1"
